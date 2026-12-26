@@ -1,0 +1,22 @@
+# Claves y ajustes locales
+.env
+.env.*
+*.pem
+*.key
+
+# Programas y modelos instalados (se descargan aparte)
+/produccion/v
+/produccion/m
+/produccion/seg
+node_modules/
+__pycache__/
+
+# Resultados que se vuelven a generar
+/produccion/n.html
+/produccion/mix.wav
+/produccion/st_*.wav
+/produccion/portada.png
+/produccion/*.mp4
+/produccion/salida*/
+/produccion/pruebas*/
+*.log

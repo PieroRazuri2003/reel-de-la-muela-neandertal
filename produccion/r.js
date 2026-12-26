@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),{spawn}=require('child_process');(async()=>{const [,,dir,k,n,tot]=process.argv,K=+k,F=+tot,a=Math.floor(F*K/n),z=Math.floor(F*(K+1)/n);
+const b=await chromium.launch({args:['--force-color-profile=srgb']}),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+process.cwd()+'/n.html');await p.evaluate(()=>ready);
+const c=await p.context().newCDPSession(p),f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','ultrafast','-crf','12','-g','30','-pix_fmt','yuv420p','-vf','scale=in_range=pc:out_range=tv:out_color_matrix=bt709','-r','30',`${dir}/${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+for(let i=a;i<z;i++){await p.evaluate(t=>new Promise(r=>{seek(t);requestAnimationFrame(()=>r())}),i/30);const s=await c.send('Page.captureScreenshot',{format:'jpeg',quality:95});if(!f.stdin.write(Buffer.from(s.data,'base64')))await new Promise(r=>f.stdin.once('drain',r))}
+f.stdin.end();await new Promise(r=>f.on('close',r));await b.close();console.log('parte',k,z-a)})()

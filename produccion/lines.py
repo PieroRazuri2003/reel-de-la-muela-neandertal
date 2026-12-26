@@ -1,0 +1,21 @@
+# clave: (texto, [velocidades], pasos)
+L={
+'a':('Esta muela la taladraron hace cincuenta y nueve mil años...',[1.0,1.06,1.1]),
+'a2':('¡Con una piedra!',[.92,1.0,1.06]),
+'a3':('Con una piedra.',[.88,.95,1.02]),
+'b':('Y no fue un humano como tú. Fue un neandertal.',[1.0,1.06,1.1]),
+'c':('Tenía una caries tan profunda que llegaba al nervio.',[.94,1.0,1.05]),
+'d':('Imagina ese dolor, día y noche, en una cueva de Siberia.',[.82,.87,.92]),
+'e':('Entonces él, o alguien de su grupo, tomó una punta de piedra y la giró dentro del diente...',[1.0,1.05,1.1]),
+'e2':('Hasta abrir la pulpa.',[.88,.95,1.0]),
+'e3':('Entonces él, o alguien de su grupo, tomó una punta de piedra y la giró dentro del diente... hasta abrir la pulpa.',[1.0,1.05,1.1]),
+'f':('¡Y funcionó!',[1.0,1.08,1.14]),
+'g':('El desgaste muestra que siguió masticando con esa muela después.',[1.06,1.1,1.15]),
+'h':('Es la muela Chaguírskaya sesenta y cuatro.',[1.0,1.05,1.1]),
+'i':('En dos mil veintiséis, un estudio la propuso como el tratamiento dental más antiguo conocido:',[1.02,1.07,1.12]),
+'j':('más de cuarenta mil años antes que el récord anterior, en Italia.',[1.02,1.07,1.12]),
+'k':('Ojo: algunos expertos creen que no fue un taladro, sino un palillo usado por años.',[.98,1.03,1.08]),
+'l':('Tú, ¿qué crees?',[.9,.96,1.02]),
+'m':('¿Dentista neandertal o palillo?',[.9,.96,1.02]),
+'n':('Te leo en comentarios.',[.98,1.04,1.1]),
+}
