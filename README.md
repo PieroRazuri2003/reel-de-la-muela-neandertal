@@ -1,12 +1,12 @@
 # La muela neandertal de 59.000 años
 
-Tercer reel de [@estomatologia.pe](https://www.instagram.com/estomatologia.pe/): video vertical de 45 segundos sobre la muela Chagyrskaya 64 y la pregunta «¿dentista neandertal o palillo?».
+Tercer reel de [@estomatologia.pe](https://www.instagram.com/estomatologia.pe/): video vertical de 39 segundos sobre la muela Chagyrskaya 64 y la pregunta «¿dentista neandertal o palillo?».
 
 ## Entrega
 
 | Archivo | Qué es |
 |---|---|
-| [`entrega/reel-muela-neandertal.mp4`](entrega/reel-muela-neandertal.mp4) | Video final: 1080×1920, 30 fps, 45 s, −14 LUFS |
+| [`entrega/reel-muela-neandertal.mp4`](entrega/reel-muela-neandertal.mp4) | Video final: 1080×1920, 30 fps, 39 s, −14 LUFS |
 | [`entrega/portada-muela-neandertal.png`](entrega/portada-muela-neandertal.png) | Portada, con el título visible en el recorte 3:4 |
 | [`entrega/texto-para-publicar.txt`](entrega/texto-para-publicar.txt) | Texto para Instagram, con fuentes y créditos |
 | [`entrega/fuentes.md`](entrega/fuentes.md) | Cada dato con su fuente, y las licencias |
@@ -30,11 +30,17 @@ node cov.js                        # portada.png
 | Movimientos, transiciones y subtítulos | `n.js` |
 | Volumen, música y efectos de sonido | `mix.py` |
 | Portada | `cov.html` |
-| Pausas entre frases (la voz es una sola toma: `voz/toma.wav`) | `vox.py` |
+| Pausas entre frases (la voz está en `voz/toma.wav`) | `vox.py` |
 
 - **Capturas de prueba:** `bash shot.sh pruebas1 2.4 15.5 38` guarda la imagen de esos segundos.
-- **Tiempos:** las escenas, los subtítulos, la música y los efectos se ajustan solos a la voz (`tiempos.py`). Si cambias la voz, ejecuta `python3 vox.py` antes que `n1.py` y `mix.py`.
-- **Grabar voz nueva:** se hace en `produccion/voz/`, con programas y modelos que no están aquí por su tamaño: Supertonic 3 en su versión para [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases) (en `m/tts/`), dos modelos para transcribir (en `m/`) y dos para comparar voces (en `voz/med/`). La voz es la número 1 (`sid=1`), la misma de los reels anteriores. El texto está en `texto.py`. El orden es `genera.py` (varias tomas de cada bloque), `elige.py` (control), `une.py` (une los cinco bloques elegidos) y `alinea.py` (ubica cada palabra). Las tomas se usan sin cambiarles el tono ni la velocidad: retocarlas hace que parezcan voces distintas.
+- **Tiempos:** las escenas, los subtítulos, la música, los efectos y la duración del video se ajustan solos a la voz (`tiempos.py`). Si cambias la voz, ejecuta `python3 vox.py` antes que `n1.py` y `mix.py`.
+- **Grabar voz nueva:** se hace en `produccion/voz/`, con programas y modelos que no están aquí por su tamaño: Supertonic 3 en su versión para [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases) (en `m/tts/`), dos modelos para transcribir (en `m/`), dos para comparar voces (en `voz/med/`) y [wav2vec2 en español](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-spanish) (en `voz/med/w2v/`), que necesita además `torch`, `torchaudio` y `transformers`. La voz es la número 1 (`sid=1`), la misma de los reels anteriores. Pasos:
+  1. `genera.py` graba muchas tomas de cada frase de `textos.json`. La puntuación decide el tono: las exclamaciones alegran la voz; los puntos suspensivos y las comas la frenan.
+  2. `voces.py` y `fino.py` las miden: errores de dos reconocedores, claridad de cada palabra, sílabas por segundo, melodía y parecido entre voces.
+  3. `escoge.py` elige la mejor combinación. `conmusica.py 02` prueba las tomas de una frase con la música puesta.
+  4. `monta.py toma med/elegidas.json .22` une las elegidas en `toma.wav` y `toma.json`.
+
+  Las tomas se usan sin cambiarles el tono ni la velocidad: retocarlas hace que parezcan voces distintas.
 - **Recortes de imágenes:** `cut.py`, `merge.py`, `prep.py`, `fix1.py`, `grano.py` y `hombre.py` documentan cómo se prepararon. Los resultados ya están en `as/`. El bastón de `as/nea.png` se añadió aparte. `prep.py` necesita además el modelo IS-Net y la primera página del artículo, que no están aquí.
 
 ## Licencias de terceros

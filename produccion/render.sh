@@ -2,9 +2,10 @@
 # uso: render.sh carpeta_nueva salida.mp4
 cd "$(dirname "$0")" || exit 1
 mkdir "$1" || exit 1
+n=$("${PY:-python3}" -c "from tiempos import END; print(int(END*30))") || exit 1
 for k in 0 1 2 3
 do
-  node r.js "$1" "$k" 4 1349 &
+  node r.js "$1" "$k" 4 "$n" &
 done
 wait
 printf "file '0.mp4'\nfile '1.mp4'\nfile '2.mp4'\nfile '3.mp4'\n" > "$1/l.txt"

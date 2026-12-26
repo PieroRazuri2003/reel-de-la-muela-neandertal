@@ -62,7 +62,7 @@ MP="M340 660 C340 545 440 505 540 555 C640 505 740 545 740 660 C740 770 695 820 
 HAT=''.join(f'<path d="M{725-i*10} {600+i*5} Q {690-i*12} 760 {664-i*8} {1030-i*12}" opacity="{.5-i*.045:.2f}"/>' for i in range(8))
 MOL=f'<path d="{MP}" fill="{C}"/><g stroke="{D}" stroke-width=4 fill=none>{HAT}</g><path d="{MP}" fill=none stroke="{D}" stroke-width=13 stroke-linejoin=round />'
 PAL=lambda id:f'<g id={id}><path d="M-14 -430 L14 -430 L11 330 L0 430 L-11 330Z" fill="#dcb68c" stroke="{D}" stroke-width=7 stroke-linejoin=round /><path d="M-4 -400 L-3 300 M5 -380 L4 250" stroke="#b98a5c" stroke-width=3 fill=none /></g>'
-from tiempos import V,tm; T=lambda l,i,o=0: round(V[l]['w'][i][1]+o,3)
+from tiempos import V,tm,END,LAST; T=lambda l,i,o=0: round(V[l]['w'][i][1]+o,3)
 I=lambda l,o=0: round(V[l]['a']+o,3)
 # ---- 0: muela entera -> agujero, contador
 sc(0,'cut',rays(P,.10,830)+im('as/macro.jpg','0,0,0,0,1,1,1','','filter:brightness(1.16) contrast(1.04);-webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 72%,transparent 100%)',1,'mac')+f'<img id=cor src=as/corona2.png style="position:absolute;left:0;top:0;transform-origin:0 0;width:{wh("as/corona2.png")[0]}px">'+
@@ -140,5 +140,5 @@ sc(t13,'zoom',rays(P,.12,830)+f'<img id=cor2 src=as/corona2.png style="position:
  +cap('Contenido educativo. No reemplaza la consulta.<br>Voz generada con IA. Fotos: Zubova et al., 2026, CC BY 4.0'),'dark','fin')
 CH=[[4,3],[3],[7,3],[5,4],[3,3,5],[7,5,6,4],[2],[3,3,4],[5],[6,4,3],[5,6],[4,5,3,3],[3,4],[4]]
 for l,c in enumerate(CH): assert sum(c)==len(V[l]['w']),(l,sum(c),len(V[l]['w']))
-JS=open('n.js').read().replace('ALIGN',json.dumps(V,ensure_ascii=False)).replace('CHUNKS',json.dumps(CH)).replace('TIEMPOS',json.dumps(dict(hb=round(float(tm(7.42)),3),q=[[round(float(tm(x)),3) for x in p] for p in ((3.28,4.6),(7.2,13.9))],ir=round(float(tm(3.2)),3))))
+JS=open('n.js').read().replace('ALIGN',json.dumps(V,ensure_ascii=False)).replace('CHUNKS',json.dumps(CH)).replace('TIEMPOS',json.dumps(dict(end=END,last=LAST,hb=round(float(tm(7.42)),3),q=[[round(float(tm(x)),3) for x in p] for p in ((3.28,4.6),(7.2,13.9))],ir=round(float(tm(3.2)),3))))
 open('n.html','w').write(css+H+'<div id=sub></div><div id=grain></div><script>\n'+JS+'\n</script>'); print(H.count('class="s '),'escenas')

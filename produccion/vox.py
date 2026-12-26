@@ -5,7 +5,7 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'; TOMA=sys.argv[1] if len(sys.ar
 J=json.load(open(TOMA+'.json')); y,sr=sf.read(TOMA+'.wav'); B=J['b']; W=J['w']; N=len(B)
 B0,BT,FIN=.3515,.53569,44.42             # pulso de la musica y golpe final
 GMIN,GMAX=.17,.42                        # silencio minimo y maximo entre frases
-PREF={1:.50,7:.30,8:.24,9:.30,10:.24,11:.30,12:.20,13:.24}  # medio segundo de silencio antes de «¡con una piedra!»; respiros en la segunda mitad
+PREF={1:.50,2:.36,3:.30,4:.28,5:.30,6:.28,7:.25,8:.23,9:.25,10:.21,11:.27,12:.20,13:.20}  # medio segundo de silencio antes de «¡con una piedra!»; respiros cortos en el resto
 g=[None]+[float(np.clip(PREF.get(i,B[i][0]-B[i-1][1]),GMIN,.5)) if i in PREF else float(np.clip(B[i][0]-B[i-1][1],GMIN,GMAX)) for i in range(1,N)]
 dur=[b-a for a,b in B]; t=.04; A=[t]
 def largo(g): return .04+sum(dur)+sum(g[1:])
@@ -18,8 +18,8 @@ def pulso(x): return B0+round((x-B0)/BT)*BT
 def mueve(i,d,alc):                      # reparte un ajuste d entre los silencios anteriores a la frase i
     c=[j for j in range(max(2,i-alc),i+1)]
     for j in c: g[j]=max(GMIN,g[j]+d/len(c))
-for i,o in ((6,.13),(11,.19)):           # «¡Y funciono!» y «Ojo» caen con el cambio de musica
-    x=[.04]; [x.append(x[-1]+dur[k-1]+g[k]) for k in range(1,N)]; mueve(i,pulso(x[i]+o)-o-x[i],3)
+for i,o in ((6,.13),(11,.19)):           # «¡Y funciono!» cae con el cambio de musica; «Ojo» solo si el ajuste es pequeno
+    x=[.04]; [x.append(x[-1]+dur[k-1]+g[k]) for k in range(1,N)]; d=pulso(x[i]+o)-o-x[i]; mueve(i,d if i==6 or abs(d)<.12 else 0,3)
 A=[.04]; [A.append(A[-1]+dur[k-1]+g[k]) for k in range(1,N)]
 out=np.zeros(int((A[-1]+dur[-1]+.6)*sr)); f=int(.012*sr); V=[]
 for i in range(N):

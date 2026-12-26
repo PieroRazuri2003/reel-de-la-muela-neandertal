@@ -1,6 +1,6 @@
 import json,re,subprocess,numpy as np,soundfile as sf,librosa
 from scipy.signal import butter,sosfiltfilt,sosfilt,resample_poly
-from tiempos import V,END,LAST,B0,BT,tm,pulso
+from tiempos import V,END,LAST,END0,QUITA,B0,BT,tm,pulso
 sr=48000; N=int(END*sr); rng=np.random.default_rng(7); tt=np.arange(N)/sr
 W=lambda l,i:V[l]['w'][i][1]
 def bp(x,a,b,o=2):
@@ -17,6 +17,7 @@ for L,n in zip(V,niv): xs+=[L['a'],L['b']]; ys+=[np.clip((med/n)**.5,.8,1.25)]*2
 v=v*.13/med*np.interp(tt,xs,ys)
 e=np.sqrt(np.maximum(lp(v**2,18),1e-9)); th=.17; c=np.where(e>th,(e/th)**(-.45),1); v=v*lp(c,30)
 act=np.clip(np.sqrt(np.maximum(lp(v**2,8),0))/.05,0,1); act=np.clip(lp(act,2.2),0,1)
+for q in V: act=np.maximum(act,np.interp(tt,[q['a']-.13,q['a']-.01,q['b'],q['b']+.2],[0,1,1,0]))   # la musica ya esta abajo cuando empieza cada frase
 # --- musica
 m,f=librosa.load('mus/Funkeriffic.mp3',sr=sr,mono=False)
 def seg(a,b,o,x=.02):
@@ -25,16 +26,17 @@ def seg(a,b,o,x=.02):
     if a<=0: en=np.interp(tt,[b-x,b+x],[1,0])
     return q*np.sqrt(en)
 O=159.855; tB=pulso(V[1]['b']); tE=pulso(V[6]['a']+.13); tF=pulso(V[11]['a']+.19); OE=O-124*BT-(tE-(B0+38*BT)); S0,S1=V[0]['b'],V[1]['a']
-M=seg(0,S0-.015,O,.012)+seg(tB,tE,O)+seg(tE,tF,OE)+seg(tF,END+.2,O)
+M=seg(0,S0-.015,O,.012)+seg(tB,tE,O)+seg(tE,tF,OE)+seg(tF,END+.2,O+QUITA*BT)
 M/=np.sqrt(np.mean(M[:,int(22*sr):int(34*sr)]**2))/.13
 low=np.stack([lp(x,650) for x in M]); mid=np.stack([lp(x,2600) for x in M])
-wl=lp(np.interp(tt,tm([7.0,7.5,13.5,14.1]),[0,.88,.88,0]),6); wm=lp(np.interp(tt,tm([35.2,35.7,40.2,40.8]),[0,.85,.85,0]),6)
+wl=lp(np.interp(tt,tm([7.0,7.5,13.5,14.1]),[0,.40,.40,0]),6); wm=lp(np.interp(tt,tm([35.2,35.7,40.2,40.8]),[0,.85,.85,0]),6)
 M=M*(1-wl-wm)+low*wl+mid*wm
-mb=np.stack([bp(x,900,4200) for x in M]); M=M-mb*.42*act
-au=np.interp(tt,tm([0,4.4,7.0,7.5,13.4,14.0,20.2,20.6,21.6,21.95,24.4,24.6,35.0,35.45,35.75,40.2,40.7,43.2,44.3,END]),[1.8,1.8,0,-2.5,-2.5,1.4,1.4,2.6,2.6,0,0,.3,.3,-6,-3.2,-3.2,-.6,.4,1.6,1.6])
-duck=np.interp(tt,tm([20.3,20.6,21.6,21.9]),[1,.45,.45,1])
+mb=np.stack([bp(x,900,4200) for x in M]); M=M-mb*.58*act
+au=np.interp(tt,tm([0,4.4,7.0,7.5,13.4,14.0,20.2,20.6,21.6,21.95,24.4,24.6,35.0,35.45,35.75,40.2,40.7,43.2,44.3,END0]),[1.8,1.8,.4,-.6,-.6,1.4,1.4,2.6,2.6,0,0,.3,.3,-6,-3.2,-3.2,-.6,.4,1.6,1.6])
+duck=1.0   # la musica baja igual en todas las frases, tambien en «¡Y funciono!»; el subidon llega en la pausa siguiente
 au=au+np.interp(tt,tm([41.45,41.65,42.2,42.5]),[0,-2.5,-2.5,0])
-M=M*db(-6.2)*10**(au/20)*(1-.62*act*duck)
+fu=V[2]['w'][7][1]; au=au+np.interp(tt,[V[2]['a']-.1,V[2]['a']+.1,fu-.2,fu-.1,fu+.3,V[2]['b'],V[2]['b']+.2],[0,-1.5,-1.5,-5,-5,-1.5,0])   # hueco para «Fue un neandertal»
+M=M*db(-6.2)*10**(au/20)*(1-.74*act*duck)
 # --- efectos
 X=np.zeros((2,N))
 def add(t,s,g=1,pan=0):
@@ -59,16 +61,16 @@ def grain(d,rate): # aspereza de piedra: impulsos aleatorios filtrados
     n=int(d*sr); x=np.zeros(n); k=rng.integers(0,n,int(rate*d)); x[k]=rng.standard_normal(len(k))*rng.random(len(k))**2; return x
 A=[float(a) for a in re.findall(r'class="s [^"]*" data-a="([\d.]+)"',open('n.html').read())]
 for i,a in enumerate(A):
-    if a>4 and not abs(a-A[2])<.01: add(a-.13,whoosh(.32,.10 if i in (10,19,22) else .20,i%2),1,(-.35,.35)[i%2])
-add(A[2]-.06,whoosh(.30,.16),1,.3)
+    if a>4 and not abs(a-A[2])<.01: add(a-.13,whoosh(.32,.10 if i in (10,19,22) else .07 if i==23 else .20,i%2),1,(-.35,.35)[i%2])
+add(A[2]-.20,whoosh(.30,.10),1,.3)
 # gancho
-add(.08,whoosh(1.0,.34),1,0); land=W(0,5)+.10
+add(.08,whoosh(1.0,.08),1,0); land=W(0,5)+.10
 t=.16
-while t<land-.05: p=(t-.12)/(land-.12); add(t,tick(.10+.07*p,1900+900*p),1,rng.uniform(-.3,.3)); t+=.045+.055*p**2
+while t<land-.05: p=(t-.12)/(land-.12); add(t,tick(.03+.03*p,1900+900*p),1,rng.uniform(-.3,.3)); t+=.045+.055*p**2
 add(land,boom(1.05)); add(land,thud(.35))
 # con una piedra
 add(W(1,2)-.02,thud(.42)); add(W(1,2)+.0,stone(.13,.8),1,.25); add(tB,boom(.34,1.0,6))
-for k in (0,.11): add(W(2,6)-.05+k,whoosh(.16,.22),1,.3-.6*(k>0))
+for k in (0,.11): add(W(2,7)-.28+k,whoosh(.16,.13),1,.3-.6*(k>0))   # justo antes de «Fue», no encima
 add(A[3]+.02,boom(.42,1.1,5))
 # dolor
 for i in range(14):
@@ -77,7 +79,7 @@ for i in range(14):
     t=T(.30); lub=lambda f,g:np.sin(2*np.pi*(f*t+f*.55*(1-np.exp(-30*t))/30*4))*np.exp(-17*t)*np.minimum(1,t*500)*g+.12*bp(nz(len(t)),110,420)*np.exp(-32*t)*g
     add(q,lub(50,.80)); add(q+.26,lub(58,.55))
 hum=(np.sin(2*np.pi*55*tt)+.7*np.sin(2*np.pi*82.6*tt+1)+.42*np.sin(2*np.pi*110.7*tt)+.25*np.sin(2*np.pi*165.4*tt))*(.75+.25*np.sin(2*np.pi*tt/.94))
-X+=hum*np.interp(tt,tm([7.2,8.4,13.0,13.9]),[0,.082,.082,0])
+X+=hum*np.interp(tt,tm([7.2,8.4,13.0,13.9]),[0,.030,.030,0])
 wd=bp(nz(N),350,1100)*(.6+.4*np.sin(2*np.pi*.7*tt))*np.interp(tt,tm([12.2,12.6,13.5,14.1]),[0,.07,.07,0]); X+=wd
 for t0,n in ((W(4,3)-.05,79),(W(4,5)-.04,67)): add(t0,mar(n,.14,.9))
 # piedra
@@ -93,9 +95,9 @@ for i in range(3): add(A[11]+.02+i*.13,mar((67,71,74)[i],.13))
 add(pul,thud(.42)); add(pul,stone(.12,.6))
 # funciono
 f0=W(6,1)-.02
-for i,n in enumerate((67,71,74,79,83,86)): add(f0-.02+i*.07,mar(n,.26,.8),1,-.4+i*.16)
-add(f0+.10,pop(620,.42)); add(f0+.22,ding(.10))
-sh=bp(nz(int(.9*sr)),6000,12000)*np.exp(-T(.9)*4.5)*.05; add(f0,sh)
+for i,n in enumerate((67,71,74,79,83,86)): add(V[6]['b']-.04+i*.07,mar(n,.24,.8),1,-.4+i*.16)   # el arpegio responde a la voz, no la tapa
+add(f0+.10,pop(620,.16)); add(V[6]['b']+.04,ding(.10))
+sh=bp(nz(int(.9*sr)),6000,12000)*np.exp(-T(.9)*4.5)*.05; add(V[6]['b']-.02,sh)
 for i in range(4):
     q=W(7,5)+.40*(i-1)
     if q<A[14]-.05: t=T(.10); add(q,bp(grain(.10,5200),900,5200)*np.exp(-28*t)*2.0*.16,1,(-.15,.15)[i%2])
@@ -118,14 +120,15 @@ wood=lambda t:np.abs(np.cos(15*t))**1.6
 kf=float(tm(40.25)); n=int((kf-A[20]-.08)*sr); tq=A[20]+.08+np.arange(n)/sr; ws=bp(nz(n),700,2300); ws/=np.sqrt(np.mean(ws**2)); add(A[20]+.08,ws*wood(tq)*np.interp(tq,[A[20]+.08,A[20]+.2,kf-.15,kf],[0,1,1,0])*.035,1,.1)
 # pregunta
 for i,n in enumerate((62,67,71)): add(W(12,1)-.10+i*.14,mar(n,.24),1,(-.4,.4,.5)[i]); add(W(12,1)-.10+i*.14,pop(430+90*i,.20))
-for i in (0,1): add(A[22]+(-.12,.50)[i],thud(.26),1,(-.4,.4)[i]); add((W(12,3)+.30,W(12,6)+.12)[i],pop((520,640)[i],.30),1,(-.4,.4)[i])
-add(A[23]+.08,pop(560,.36)); add(A[23]+.25,mar(79,.2)); add(A[23]+.33,mar(83,.2)); add(LAST,boom(.45,.6,6))
+for i in (0,1): add(A[22]+(-.12,.50)[i],thud(.15),1,(-.4,.4)[i]); add((W(12,3)+.30,W(12,6)+.12)[i],pop((520,640)[i],.18),1,(-.4,.4)[i])
+add(A[23]+.40,pop(560,.14)); add(A[23]+.25,mar(79,.09)); add(A[23]+.33,mar(83,.09)); add(LAST,boom(.45,.6,6))
 # --- suma
 gate=np.interp(tt,[S0-.015,S0,S1-.005,S1],[1,0,0,1]); fo=np.interp(tt,[END-.30,END-.02],[1,0])
 import sys
-Y=(np.stack([v,v])+M+X*.62)*gate*fo
+X=X*.62*(1-.34*act)   # los efectos tambien bajan un poco bajo la voz
+Y=(np.stack([v,v])+M+X)*gate*fo
 if len(sys.argv)>1:
-    for n,s in (('voz',np.stack([v,v])),('mus',M),('fx',X*.62)): sf.write(f'st_{n}.wav',(s*gate*fo).T,sr,subtype='PCM_16')
+    for n,s in (('voz',np.stack([v,v])),('mus',M),('fx',X)): sf.write(f'st_{n}.wav',(s*gate*fo).T,sr,subtype='PCM_16')
 def lufs(p):
     o=subprocess.run(['ffmpeg','-hide_banner','-i',p,'-af','ebur128=peak=true','-f','null','-'],capture_output=True,text=True).stderr; s=o[o.rindex('Summary'):]
     return float(re.search(r'I:\s+(-?[\d.]+)',s)[1]),float(re.search(r'LRA:\s+(-?[\d.]+)',s)[1]),float(re.search(r'Peak:\s+(-?[\d.]+)',s)[1])

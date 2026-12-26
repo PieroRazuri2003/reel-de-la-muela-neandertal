@@ -1,4 +1,4 @@
-const A=ALIGN,CH=CHUNKS,B0=.3515,BT=.53569,END=44.97,LAST=44.42,DU=.28,HBP=.94,TM=TIEMPOS,HB0=TM.hb;
+const A=ALIGN,CH=CHUNKS,B0=.3515,BT=.53569,TM=TIEMPOS,END=TM.end,LAST=TM.last,DU=.28,HBP=.94,HB0=TM.hb;
 const cl=x=>Math.max(0,Math.min(1,x)),ez=x=>1-Math.pow(1-cl(x),3),ex=x=>x>=1?1:1-Math.pow(2,-10*cl(x)),bk=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)},io=x=>{x=cl(x);return x*x*(3-2*x)};
 const $=i=>document.getElementById(i),$$=q=>[...document.querySelectorAll(q)],sin=Math.sin,cos=Math.cos,PI=Math.PI,exp=Math.exp,abs=Math.abs,max=Math.max,min=Math.min;
 const T=v=>{v=String(v);if(!v.includes(':'))return+v;const [l,i,o]=v.split(':');return A[l].w[+i][1]+(+o||0)};
