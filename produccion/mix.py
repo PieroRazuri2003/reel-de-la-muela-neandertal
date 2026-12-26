@@ -95,7 +95,7 @@ for i in range(3): add(A[11]+.02+i*.13,mar((67,71,74)[i],.13))
 add(pul,thud(.42)); add(pul,stone(.12,.6))
 # funciono
 f0=W(6,1)-.02
-for i,n in enumerate((67,71,74,79,83,86)): add(V[6]['b']-.04+i*.07,mar(n,.24,.8),1,-.4+i*.16)   # el arpegio responde a la voz, no la tapa
+for i,n in enumerate((67,71,74,79,83,86)): add(V[6]['b']-.10+i*.055,mar(n,.15,.5),1,-.4+i*.16)   # el arpegio responde a la voz, no la tapa
 add(f0+.10,pop(620,.16)); add(V[6]['b']+.04,ding(.10))
 sh=bp(nz(int(.9*sr)),6000,12000)*np.exp(-T(.9)*4.5)*.05; add(V[6]['b']-.02,sh)
 for i in range(4):
@@ -123,7 +123,8 @@ for i,n in enumerate((62,67,71)): add(W(12,1)-.10+i*.14,mar(n,.24),1,(-.4,.4,.5)
 for i in (0,1): add(A[22]+(-.12,.50)[i],thud(.15),1,(-.4,.4)[i]); add((W(12,3)+.30,W(12,6)+.12)[i],pop((520,640)[i],.18),1,(-.4,.4)[i])
 add(A[23]+.40,pop(560,.14)); add(A[23]+.25,mar(79,.09)); add(A[23]+.33,mar(83,.09)); add(LAST,boom(.45,.6,6))
 # --- suma
-gate=np.interp(tt,[S0-.015,S0,S1-.005,S1],[1,0,0,1]); fo=np.interp(tt,[END-.30,END-.02],[1,0])
+gate=np.interp(tt,[S0-.015,S0,S1-.005,S1],[1,0,0,1]) if S1-S0>.3 else 1.0   # silencio total solo si se deja una pausa larga
+fo=np.interp(tt,[END-.30,END-.02],[1,0])
 import sys
 X=X*.62*(1-.34*act)   # los efectos tambien bajan un poco bajo la voz
 Y=(np.stack([v,v])+M+X)*gate*fo

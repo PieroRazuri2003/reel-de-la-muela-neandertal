@@ -1,10 +1,10 @@
 # escoge.py [PESO] : para cada frase elige la toma clara, fluida y alegre, y que todas suenen a la misma persona -> med/elegidas.json
-# Lee med/f_*.json (fino.py) y med/v_*.json (voces.py). Con med/fijas.json {"02":["y1/02a_07"]} se limita una frase
+# Lee med/f_*.json (fino.py), med/v_*.json (voces.py) y med/t_*.json (contorno.py). Con med/fijas.json {"02":["y1/02a_07"]} se limita una frase
 # a las tomas que mejor se entienden con la musica puesta (conmusica.py). PESO: cuanto importa el parecido entre frases.
 import json,glob,re,sys,os,numpy as np
 from sil import lento,sil
 A={}
-for f in sorted(glob.glob('med/f_*.json')+glob.glob('med/v_*.json')):
+for f in sorted(glob.glob('med/f_*.json')+glob.glob('med/v_*.json')+glob.glob('med/t_*.json')):
     for l in open(f): q=json.loads(l); A.setdefault(q['f'],{}).update(q)
 Q=[q for q in A.values() if 'W' in q and 'E' in q]
 def arrastre(q):   # segundos por letra de la palabra mas arrastrada
@@ -21,6 +21,8 @@ for q in Q:
     q['base']=(60*(q['cl']-1)+25*min(0,q['pc'][0]-.9)-1.1*q['er'][1]-.5*q['er'][0]      # claridad y errores de los reconocedores
         -60*max(0,arrastre(q)-.085)-12*hueco(q)+2.2*min(q['le'][0],7.8)+1.2*min(q['ss'],8.2)-16   # fluidez: silabas por segundo, tambien en el tramo mas lento
         +.35*min(q['rng'],14)+.5*min(q['plano'],3)-.12*max(0,215-q['hz'])-.10*max(0,q['hz']-265)-.4*max(0,abs(12*np.log2(q['hz']/235))-1.5)**2)   # melodia y tono alegre
+    for w,c in q.get('T',[]):   # una afirmacion que termina subiendo suena a pregunta; un salto brusco, rara
+        if c and not w.endswith('?'): q['base']-=3*max(0,max(c[-2:])-min(c[:-1])-1.5)+1.5*max(0,max(c)-8)
 if __name__=='__main__':
     PESO=float(sys.argv[1]) if len(sys.argv)>1 else 45; FIJA=json.load(open('med/fijas.json')) if os.path.exists('med/fijas.json') else {}; rng=np.random.default_rng(1); best=None
     CC=[sorted([q for q in Q if q['s']==s and (s not in FIJA or q['f'][:-4] in FIJA[s])],key=lambda q:-q['base'])[:12] for s in sorted({k[:2] for k in json.load(open('textos.json'))})]

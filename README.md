@@ -35,8 +35,8 @@ node cov.js                        # portada.png
 - **Capturas de prueba:** `bash shot.sh pruebas1 2.4 15.5 38` guarda la imagen de esos segundos.
 - **Tiempos:** las escenas, los subtítulos, la música, los efectos y la duración del video se ajustan solos a la voz (`tiempos.py`). Si cambias la voz, ejecuta `python3 vox.py` antes que `n1.py` y `mix.py`.
 - **Grabar voz nueva:** se hace en `produccion/voz/`, con programas y modelos que no están aquí por su tamaño: Supertonic 3 en su versión para [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx/releases) (en `m/tts/`), dos modelos para transcribir (en `m/`), dos para comparar voces (en `voz/med/`) y [wav2vec2 en español](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-spanish) (en `voz/med/w2v/`), que necesita además `torch`, `torchaudio` y `transformers`. La voz es la número 1 (`sid=1`), la misma de los reels anteriores. Pasos:
-  1. `genera.py` graba muchas tomas de cada frase de `textos.json`. La puntuación decide el tono: las exclamaciones alegran la voz; los puntos suspensivos y las comas la frenan.
-  2. `voces.py` y `fino.py` las miden: errores de dos reconocedores, claridad de cada palabra, sílabas por segundo, melodía y parecido entre voces.
+  1. `genera.py` graba muchas tomas de cada frase de `textos.json`. La puntuación decide el tono: las exclamaciones alegran la voz, el punto final la hace bajar, y los puntos suspensivos y las comas la frenan.
+  2. `voces.py`, `fino.py` y `contorno.py` las miden: errores de dos reconocedores, claridad de cada palabra, sílabas por segundo, melodía, parecido entre voces y si el final baja (una afirmación que sube suena a pregunta).
   3. `escoge.py` elige la mejor combinación. `conmusica.py 02` prueba las tomas de una frase con la música puesta.
   4. `monta.py toma med/elegidas.json .22` une las elegidas en `toma.wav` y `toma.json`.
 

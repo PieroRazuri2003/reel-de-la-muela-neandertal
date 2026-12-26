@@ -140,5 +140,5 @@ sc(t13,'zoom',rays(P,.12,830)+f'<img id=cor2 src=as/corona2.png style="position:
  +cap('Contenido educativo. No reemplaza la consulta.<br>Voz generada con IA. Fotos: Zubova et al., 2026, CC BY 4.0'),'dark','fin')
 CH=[[4,3],[3],[7,3],[5,4],[3,3,5],[7,5,6,4],[2],[3,3,4],[5],[6,4,3],[5,6],[4,5,3,3],[3,4],[4]]
 for l,c in enumerate(CH): assert sum(c)==len(V[l]['w']),(l,sum(c),len(V[l]['w']))
-JS=open('n.js').read().replace('ALIGN',json.dumps(V,ensure_ascii=False)).replace('CHUNKS',json.dumps(CH)).replace('TIEMPOS',json.dumps(dict(end=END,last=LAST,hb=round(float(tm(7.42)),3),q=[[round(float(tm(x)),3) for x in p] for p in ((3.28,4.6),(7.2,13.9))],ir=round(float(tm(3.2)),3))))
+JS=open('n.js').read().replace('ALIGN',json.dumps(V,ensure_ascii=False)).replace('CHUNKS',json.dumps(CH)).replace('TIEMPOS',json.dumps(dict(end=END,last=LAST,hb=round(float(tm(7.42)),3),q=[[round(float(tm(x)),3) for x in p] for p in ((3.28,4.6),(7.2,13.9))],ir=round(min(float(tm(3.2)),V[1]['a']-.40),3))))
 open('n.html','w').write(css+H+'<div id=sub></div><div id=grain></div><script>\n'+JS+'\n</script>'); print(H.count('class="s '),'escenas')
