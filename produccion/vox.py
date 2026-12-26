@@ -4,8 +4,8 @@ import json,sys,os,numpy as np,soundfile as sf
 D=os.path.dirname(os.path.abspath(__file__))+'/'; TOMA=sys.argv[1] if len(sys.argv)>1 else D+'voz/toma'; OUT=sys.argv[2] if len(sys.argv)>2 else D
 J=json.load(open(TOMA+'.json')); y,sr=sf.read(TOMA+'.wav'); B=J['b']; W=J['w']; N=len(B)
 B0,BT,FIN=.3515,.53569,44.42             # pulso de la musica y golpe final
-GMIN,GMAX=.13,.42                        # silencio minimo y maximo entre frases
-PREF={1:.50,12:.18,13:.19}             # medio segundo de silencio antes de «¡con una piedra!»; respiro antes del cierre
+GMIN,GMAX=.17,.42                        # silencio minimo y maximo entre frases
+PREF={1:.50,7:.30,8:.24,9:.30,10:.24,11:.30,12:.20,13:.24}  # medio segundo de silencio antes de «¡con una piedra!»; respiros en la segunda mitad
 g=[None]+[float(np.clip(PREF.get(i,B[i][0]-B[i-1][1]),GMIN,.5)) if i in PREF else float(np.clip(B[i][0]-B[i-1][1],GMIN,GMAX)) for i in range(1,N)]
 dur=[b-a for a,b in B]; t=.04; A=[t]
 def largo(g): return .04+sum(dur)+sum(g[1:])
