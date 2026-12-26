@@ -1,7 +1,8 @@
 import json,re,subprocess,numpy as np,soundfile as sf,librosa
 from scipy.signal import butter,sosfiltfilt,sosfilt,resample_poly
-sr=48000; END=44.97; N=int(END*sr); rng=np.random.default_rng(7); tt=np.arange(N)/sr
-V=json.load(open('vox.json')); W=lambda l,i:V[l]['w'][i][1]
+from tiempos import V,END,LAST,B0,BT,tm,pulso
+sr=48000; N=int(END*sr); rng=np.random.default_rng(7); tt=np.arange(N)/sr
+W=lambda l,i:V[l]['w'][i][1]
 def bp(x,a,b,o=2):
     return sosfiltfilt(butter(o,[a,b],'band',fs=sr,output='sos'),x)
 def lp(x,f,o=2): return sosfiltfilt(butter(o,f,'low',fs=sr,output='sos'),x)
@@ -15,22 +16,22 @@ for l,L in enumerate(V):
 e=np.sqrt(np.maximum(lp(v**2,18),1e-9)); th=.17; c=np.where(e>th,(e/th)**(-.45),1); v=v*lp(c,30)
 act=np.clip(np.sqrt(np.maximum(lp(v**2,8),0))/.05,0,1); act=np.clip(lp(act,2.2),0,1)
 # --- musica
-m,f=librosa.load('mus/Funkeriffic.mp3',sr=sr,mono=False); BT=.53569
+m,f=librosa.load('mus/Funkeriffic.mp3',sr=sr,mono=False)
 def seg(a,b,o,x=.02):
     i0,i1=int((a-x)*sr),min(N,int((b+x)*sr)); k0=max(0,i0); q=np.zeros((2,N)); s0=int(round(o*sr)); src=m[:,k0+s0:i1+s0]; q[:,k0:k0+src.shape[1]]=src
     en=np.interp(tt,[a-x,a+x,b-x,b+x],[0,1,1,0]); 
     if a<=0: en=np.interp(tt,[b-x,b+x],[1,0])
     return q*np.sqrt(en)
-O=159.855; OE=O-124*BT; tE=.3515+38*BT; tF=.3515+66*BT; tB=.3515+8*BT
-M=seg(0,3.285,O,.012)+seg(tB,tE,O)+seg(tE,tF,OE)+seg(tF,END+.2,O)
+O=159.855; tB=pulso(V[1]['b']); tE=pulso(V[6]['a']+.13); tF=pulso(V[11]['a']+.19); OE=O-124*BT-(tE-(B0+38*BT)); S0,S1=V[0]['b'],V[1]['a']
+M=seg(0,S0-.015,O,.012)+seg(tB,tE,O)+seg(tE,tF,OE)+seg(tF,END+.2,O)
 M/=np.sqrt(np.mean(M[:,int(22*sr):int(34*sr)]**2))/.13
 low=np.stack([lp(x,650) for x in M]); mid=np.stack([lp(x,2600) for x in M])
-wl=lp(np.interp(tt,[7.0,7.5,13.5,14.1],[0,.88,.88,0]),6); wm=lp(np.interp(tt,[35.2,35.7,40.2,40.8],[0,.85,.85,0]),6)
+wl=lp(np.interp(tt,tm([7.0,7.5,13.5,14.1]),[0,.88,.88,0]),6); wm=lp(np.interp(tt,tm([35.2,35.7,40.2,40.8]),[0,.85,.85,0]),6)
 M=M*(1-wl-wm)+low*wl+mid*wm
 mb=np.stack([bp(x,900,4200) for x in M]); M=M-mb*.42*act
-au=np.interp(tt,[0,4.4,7.0,7.5,13.4,14.0,20.2,20.6,21.6,21.95,24.4,24.6,35.0,35.45,35.75,40.2,40.7,43.2,44.3,END],[1.8,1.8,0,-2.5,-2.5,1.4,1.4,2.6,2.6,0,0,.3,.3,-6,-3.2,-3.2,-.6,.4,1.6,1.6])
-duck=np.interp(tt,[20.3,20.6,21.6,21.9],[1,.45,.45,1])
-au=au+np.interp(tt,[41.45,41.65,42.2,42.5],[0,-2.5,-2.5,0])
+au=np.interp(tt,tm([0,4.4,7.0,7.5,13.4,14.0,20.2,20.6,21.6,21.95,24.4,24.6,35.0,35.45,35.75,40.2,40.7,43.2,44.3,END]),[1.8,1.8,0,-2.5,-2.5,1.4,1.4,2.6,2.6,0,0,.3,.3,-6,-3.2,-3.2,-.6,.4,1.6,1.6])
+duck=np.interp(tt,tm([20.3,20.6,21.6,21.9]),[1,.45,.45,1])
+au=au+np.interp(tt,tm([41.45,41.65,42.2,42.5]),[0,-2.5,-2.5,0])
 M=M*db(-6.2)*10**(au/20)*(1-.52*act*duck)
 # --- efectos
 X=np.zeros((2,N))
@@ -68,19 +69,21 @@ add(W(1,2)-.02,thud(.42)); add(W(1,2)+.0,stone(.13,.8),1,.25); add(tB,boom(.34,1
 for k in (0,.11): add(W(2,6)-.05+k,whoosh(.16,.22),1,.3-.6*(k>0))
 add(A[3]+.02,boom(.42,1.1,5))
 # dolor
-for i in range(7):
-    q=7.42+.94*i; t=T(.30); lub=lambda f,g:np.sin(2*np.pi*(f*t+f*.55*(1-np.exp(-30*t))/30*4))*np.exp(-17*t)*np.minimum(1,t*500)*g+.12*bp(nz(len(t)),110,420)*np.exp(-32*t)*g
-    if q<13.8: add(q,lub(50,.80)); add(q+.26,lub(58,.55))
+for i in range(14):
+    q=float(tm(7.42))+.94*i
+    if q>=tm(13.8): break
+    t=T(.30); lub=lambda f,g:np.sin(2*np.pi*(f*t+f*.55*(1-np.exp(-30*t))/30*4))*np.exp(-17*t)*np.minimum(1,t*500)*g+.12*bp(nz(len(t)),110,420)*np.exp(-32*t)*g
+    add(q,lub(50,.80)); add(q+.26,lub(58,.55))
 hum=(np.sin(2*np.pi*55*tt)+.7*np.sin(2*np.pi*82.6*tt+1)+.42*np.sin(2*np.pi*110.7*tt)+.25*np.sin(2*np.pi*165.4*tt))*(.75+.25*np.sin(2*np.pi*tt/.94))
-X+=hum*np.interp(tt,[7.2,8.4,13.0,13.9],[0,.082,.082,0])
-wd=bp(nz(N),350,1100)*(.6+.4*np.sin(2*np.pi*.7*tt))*np.interp(tt,[12.2,12.6,13.5,14.1],[0,.07,.07,0]); X+=wd
+X+=hum*np.interp(tt,tm([7.2,8.4,13.0,13.9]),[0,.082,.082,0])
+wd=bp(nz(N),350,1100)*(.6+.4*np.sin(2*np.pi*.7*tt))*np.interp(tt,tm([12.2,12.6,13.5,14.1]),[0,.07,.07,0]); X+=wd
 for t0,n in ((W(4,3)-.05,79),(W(4,5)-.04,67)): add(t0,mar(n,.14,.9))
 # piedra
 for i in range(5): add(A[8+1]+.16+i*.075,stone(.20,(1,.8,1.15,.9,1.05)[i]),1,(0,-.5,.5,-.3,.35)[i])
 def scrape(a,b,env,g):
     n=int((b-a)*sr); t=a+np.arange(n)/sr; en=env(t); r=bp(grain(b-a,2600),700,4200); r/=np.abs(r).std()*6+1e-9; h=bp(nz(n),1800,6500); h/=np.abs(h).std()*6+1e-9; l=bp(grain(b-a,900),180,700); l/=np.abs(l).std()*6+1e-9
     r=r/np.sqrt(np.mean(r**2)); h=h/np.sqrt(np.mean(h**2)); l=l/np.sqrt(np.mean(l**2)); ed=np.interp(t,[a,a+.08,b-.12,b],[0,1,1,0]); return np.clip((r*.6+h*.35+l*.5)*en*ed*g,-.6,.6)
-add(16.52,scrape(16.52,17.35,lambda t:np.exp(-((t-16.70)/.09)**2)+np.exp(-((t-17.05)/.10)**2),.12),1,.25)
+kp=float(tm(16.52)); add(kp,scrape(kp,kp+.83,lambda t:np.exp(-((t-kp-.18)/.09)**2)+np.exp(-((t-kp-.53)/.10)**2),.12),1,.25)
 tw=lambda t:np.abs(np.cos(2*np.pi*2.6*t))**1.4
 add(A[10]+.36,scrape(A[10]+.36,A[11]+.02,tw,.125),1,.05); pul=W(5,21)-.02
 add(A[11]+.02,scrape(A[11]+.02,pul,tw,.070),1,-.05)
@@ -105,18 +108,18 @@ t0=W(10,0); t=t0+.1
 while t<t0+1.2: p=(t-t0-.1)/1.1; add(t,tick(.10,1700+1000*p),1,-.2); t+=.05+.05*p**2
 add(A[18]+.10,mar(62,.20)); add(W(10,2)-.05,pop(560,.36)); add(t0+1.2,thud(.32)); add(W(10,7)-.05,mar(74,.22)); add(W(10,10)-.05,mar(79,.22)); add(W(10,10)-.05,pop(700,.22))
 # expertos
-t=T(.42); add(35.02,np.sin(2*np.pi*(520*t-560*t*t))*np.exp(-5*t)*np.minimum(1,t*300)*.09)
+t=T(.42); add(float(tm(35.02)),np.sin(2*np.pi*(520*t-560*t*t))*np.exp(-5*t)*np.minimum(1,t*300)*.09)
 add(A[19]+.10,pop(460,.30),1,-.5); add(A[19]+.24,pop(560,.30),1,.5); add(A[19]+.42,thud(.24))
 kk=W(11,8)+.26
 for q in (0,.10): add(kk+q,thud(.20)); add(kk+q,mar(55-q*20,.14))
 wood=lambda t:np.abs(np.cos(15*t))**1.6
-n=int((40.25-A[20]-.08)*sr); tq=A[20]+.08+np.arange(n)/sr; ws=bp(nz(n),700,2300); ws/=np.sqrt(np.mean(ws**2)); add(A[20]+.08,ws*wood(tq)*np.interp(tq,[A[20]+.08,A[20]+.2,40.1,40.25],[0,1,1,0])*.035,1,.1)
+kf=float(tm(40.25)); n=int((kf-A[20]-.08)*sr); tq=A[20]+.08+np.arange(n)/sr; ws=bp(nz(n),700,2300); ws/=np.sqrt(np.mean(ws**2)); add(A[20]+.08,ws*wood(tq)*np.interp(tq,[A[20]+.08,A[20]+.2,kf-.15,kf],[0,1,1,0])*.035,1,.1)
 # pregunta
 for i,n in enumerate((62,67,71)): add(W(12,1)-.10+i*.14,mar(n,.24),1,(-.4,.4,.5)[i]); add(W(12,1)-.10+i*.14,pop(430+90*i,.20))
 for i in (0,1): add(A[22]+(-.12,.50)[i],thud(.26),1,(-.4,.4)[i]); add((W(12,3)+.30,W(12,6)+.12)[i],pop((520,640)[i],.30),1,(-.4,.4)[i])
-add(A[23]+.08,pop(560,.36)); add(A[23]+.25,mar(79,.2)); add(A[23]+.33,mar(83,.2)); add(44.42,boom(.45,.6,6))
+add(A[23]+.08,pop(560,.36)); add(A[23]+.25,mar(79,.2)); add(A[23]+.33,mar(83,.2)); add(LAST,boom(.45,.6,6))
 # --- suma
-gate=np.interp(tt,[3.285,3.300,3.795,3.800],[1,0,0,1]); fo=np.interp(tt,[END-.30,END-.02],[1,0])
+gate=np.interp(tt,[S0-.015,S0,S1-.005,S1],[1,0,0,1]); fo=np.interp(tt,[END-.30,END-.02],[1,0])
 import sys
 Y=(np.stack([v,v])+M+X*.62)*gate*fo
 if len(sys.argv)>1:
