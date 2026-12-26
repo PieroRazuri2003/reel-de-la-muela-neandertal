@@ -35,4 +35,4 @@
 |---|---|---|
 | Música «Funkeriffic» | Kevin MacLeod, FreePD | CC0 (dominio público) |
 | Efectos: golpe, piedra, latido, whoosh, ding y otros | Creados para este reel | Propios |
-| Voz | Generada con IA (Supertonic 3) | — |
+| Voz | Generada con IA (Chatterbox Multilingual, a partir de un timbre también sintético; no imita a ninguna persona) | MIT (programa) |

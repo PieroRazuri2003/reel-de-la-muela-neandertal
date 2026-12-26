@@ -10,9 +10,11 @@ def hp(x,f,o=2): return sosfiltfilt(butter(o,f,'high',fs=sr,output='sos'),x)
 db=lambda d:10**(d/20)
 # --- voz
 v,f=sf.read('vox.wav'); v=librosa.resample(v,orig_sr=f,target_sr=sr); v=np.pad(v,(0,max(0,N-len(v))))[:N]; v=hp(v,85); v=v+.35*bp(v,2500,7000)
-off={3:-.8,4:-1.0,6:1.2,11:-.4,12:.8,13:1.6}
-for l,L in enumerate(V):
-    a,b=int(L['a']*sr),min(N,int(L['b']*sr)); s=v[a:b]; g=.13*db(off.get(l,0))/np.sqrt(np.mean(s[np.abs(s)>.02*np.abs(s).max()]**2)); v[max(0,a-600):b+600]*=g
+# una sola toma: ganancia comun y solo media correccion de nivel por frase, para no romper la naturalidad
+niv=[np.sqrt(np.mean(s[np.abs(s)>.02*np.abs(s).max()]**2)) for s in (v[int(L['a']*sr):min(N,int(L['b']*sr))] for L in V)]; med=float(np.median(niv))
+xs=[];ys=[]
+for L,n in zip(V,niv): xs+=[L['a'],L['b']]; ys+=[np.clip((med/n)**.5,.8,1.25)]*2
+v=v*.13/med*np.interp(tt,xs,ys)
 e=np.sqrt(np.maximum(lp(v**2,18),1e-9)); th=.17; c=np.where(e>th,(e/th)**(-.45),1); v=v*lp(c,30)
 act=np.clip(np.sqrt(np.maximum(lp(v**2,8),0))/.05,0,1); act=np.clip(lp(act,2.2),0,1)
 # --- musica
@@ -32,7 +34,7 @@ mb=np.stack([bp(x,900,4200) for x in M]); M=M-mb*.42*act
 au=np.interp(tt,tm([0,4.4,7.0,7.5,13.4,14.0,20.2,20.6,21.6,21.95,24.4,24.6,35.0,35.45,35.75,40.2,40.7,43.2,44.3,END]),[1.8,1.8,0,-2.5,-2.5,1.4,1.4,2.6,2.6,0,0,.3,.3,-6,-3.2,-3.2,-.6,.4,1.6,1.6])
 duck=np.interp(tt,tm([20.3,20.6,21.6,21.9]),[1,.45,.45,1])
 au=au+np.interp(tt,tm([41.45,41.65,42.2,42.5]),[0,-2.5,-2.5,0])
-M=M*db(-6.2)*10**(au/20)*(1-.52*act*duck)
+M=M*db(-6.2)*10**(au/20)*(1-.62*act*duck)
 # --- efectos
 X=np.zeros((2,N))
 def add(t,s,g=1,pan=0):

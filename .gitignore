@@ -8,6 +8,8 @@
 /produccion/v
 /produccion/m
 /produccion/seg
+/produccion/voz/mod
+/produccion/voz/med
 node_modules/
 __pycache__/
 
@@ -16,6 +18,7 @@ __pycache__/
 /produccion/mix.wav
 /produccion/st_*.wav
 /produccion/portada.png
+/produccion/h5.jpg
 /produccion/*.mp4
 /produccion/salida*/
 /produccion/pruebas*/
