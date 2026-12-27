@@ -18,6 +18,7 @@ v=v*.13/med*np.interp(tt,xs,ys)
 e=np.sqrt(np.maximum(lp(v**2,18),1e-9)); th=.17; c=np.where(e>th,(e/th)**(-.45),1); v=v*lp(c,30)
 act=np.clip(np.sqrt(np.maximum(lp(v**2,8),0))/.05,0,1); act=np.clip(lp(act,2.2),0,1)
 for q in V: act=np.maximum(act,np.interp(tt,[q['a']-.13,q['a']-.01,q['b'],q['b']+.2],[0,1,1,0]))   # la musica ya esta abajo cuando empieza cada frase
+act=np.maximum(act,np.interp(tt,[V[12]['b']-.05,V[12]['b'],V[13]['a'],V[13]['a']+.05],[0,1,1,0]))   # y no sube entre la pregunta final y «Te leo»
 # --- musica
 m,f=librosa.load('mus/Funkeriffic.mp3',sr=sr,mono=False)
 def seg(a,b,o,x=.02):
@@ -61,7 +62,7 @@ def grain(d,rate): # aspereza de piedra: impulsos aleatorios filtrados
     n=int(d*sr); x=np.zeros(n); k=rng.integers(0,n,int(rate*d)); x[k]=rng.standard_normal(len(k))*rng.random(len(k))**2; return x
 A=[float(a) for a in re.findall(r'class="s [^"]*" data-a="([\d.]+)"',open('n.html').read())]
 for i,a in enumerate(A):
-    if a>4 and not abs(a-A[2])<.01: add(a-.13,whoosh(.32,.10 if i in (10,19,22) else .07 if i==23 else .20,i%2),1,(-.35,.35)[i%2])
+    if a>4 and not abs(a-A[2])<.01: add(a-(.32 if i in (22,23) else .13),whoosh(.32,.10 if i in (10,19,22) else .07 if i==23 else .20,i%2),1,(-.35,.35)[i%2])   # en 22 y 23 acaba antes de la «T» de «¿Taladro» y de «Te leo»
 add(A[2]-.20,whoosh(.30,.10),1,.3)
 # gancho
 add(.08,whoosh(1.0,.08),1,0); land=W(0,5)+.10
@@ -120,7 +121,7 @@ wood=lambda t:np.abs(np.cos(15*t))**1.6
 kf=float(tm(40.25)); n=int((kf-A[20]-.08)*sr); tq=A[20]+.08+np.arange(n)/sr; ws=bp(nz(n),700,2300); ws/=np.sqrt(np.mean(ws**2)); add(A[20]+.08,ws*wood(tq)*np.interp(tq,[A[20]+.08,A[20]+.2,kf-.15,kf],[0,1,1,0])*.035,1,.1)
 # pregunta
 for i,n in enumerate((62,67,71)): add(W(12,1)-.10+i*.14,mar(n,.24),1,(-.4,.4,.5)[i]); add(W(12,1)-.10+i*.14,pop(430+90*i,.20))
-for i in (0,1): add(A[22]+(-.12,.50)[i],thud(.15),1,(-.4,.4)[i]); add((W(12,3)+.30,W(12,6)+.12)[i],pop((520,640)[i],.18),1,(-.4,.4)[i])
+for i in (0,1): add(A[22]+(-.12,.50)[i],thud(.15),1,(-.4,.4)[i]); add((W(12,3)+.30,W(12,5)+.12)[i],pop((520,640)[i],.18),1,(-.4,.4)[i])
 add(A[23]+.40,pop(560,.14)); add(A[23]+.25,mar(79,.09)); add(A[23]+.33,mar(83,.09)); add(LAST,boom(.45,.6,6))
 # --- suma
 gate=np.interp(tt,[S0-.015,S0,S1-.005,S1],[1,0,0,1]) if S1-S0>.3 else 1.0   # silencio total solo si se deja una pausa larga

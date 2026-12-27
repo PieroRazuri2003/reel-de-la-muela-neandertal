@@ -1,6 +1,6 @@
 # La muela neandertal de 59.000 años
 
-Tercer reel de [@estomatologia.pe](https://www.instagram.com/estomatologia.pe/): video vertical de 39 segundos sobre la muela Chagyrskaya 64 y la pregunta «¿dentista neandertal o palillo?».
+Tercer reel de [@estomatologia.pe](https://www.instagram.com/estomatologia.pe/): video vertical de 39 segundos sobre la muela Chagyrskaya 64 y la pregunta «¿taladro o palillo?».
 
 ## Entrega
 

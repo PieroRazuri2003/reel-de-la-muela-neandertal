@@ -5,7 +5,7 @@ D=os.path.dirname(os.path.abspath(__file__))+'/'; TOMA=sys.argv[1] if len(sys.ar
 J=json.load(open(TOMA+'.json')); y,sr=sf.read(TOMA+'.wav'); B=J['b']; W=J['w']; N=len(B)
 B0,BT,FIN=.3515,.53569,44.42             # pulso de la musica y golpe final
 GMIN,GMAX=.17,.42                        # silencio minimo y maximo entre frases
-PREF={1:.14,2:.34,3:.28,4:.26,5:.28,6:.26,7:.24,8:.20,9:.21,10:.19,11:.23,12:.18,13:.17}  # «¡con una piedra!» entra casi de corrido; respiros cortos en el resto
+PREF={1:.14,2:.34,3:.28,4:.26,5:.28,6:.26,7:.24,8:.20,9:.21,10:.19,11:.23,12:.23,13:.35}  # «¡con una piedra!» entra casi de corrido; respiros cortos en el resto
 g=[None]+[float(np.clip(PREF.get(i,B[i][0]-B[i-1][1]),min(GMIN,PREF.get(i,1)),.5)) if i in PREF else float(np.clip(B[i][0]-B[i-1][1],GMIN,GMAX)) for i in range(1,N)]
 dur=[b-a for a,b in B]; t=.04; A=[t]
 def largo(g): return .04+sum(dur)+sum(g[1:])

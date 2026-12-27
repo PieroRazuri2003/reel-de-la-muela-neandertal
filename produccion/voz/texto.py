@@ -11,6 +11,6 @@ L=[('Esta muela la taladraron hace cincuenta y nueve mil años...','Esta muela l
 ('En dos mil veintiséis, un estudio la propuso como el tratamiento dental más antiguo conocido:','En 2026 un estudio la propuso como el tratamiento dental más antiguo conocido:'),
 ('más de cuarenta mil años antes que el récord anterior, en Italia.','más de 40.000 años antes que el récord anterior, en Italia.'),
 ('Ojo: algunos expertos creen que no fue un taladro, sino un palillo usado por años.','Ojo: algunos expertos creen que no fue un taladro, sino un palillo usado por años.'),
-('Tú, ¿qué crees? ¿Dentista neandertal o palillo?','Tú, ¿qué crees? ¿Dentista neandertal o palillo?'),
+('Tú, ¿qué crees? ¿Taladro o palillo?','Tú, ¿qué crees? ¿Taladro o palillo?'),
 ('Te leo en comentarios.','Te leo en comentarios.')]
 TODO=' '.join(a for a,_ in L)
